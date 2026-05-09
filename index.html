@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2E7D32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Plano Alimentar 2026</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #2E7D32; --primary-light: #81C784; --primary-dark: #1B5E20;
+  --tipo1: #E3F2FD; --tipo1-dark: #1565C0;
+  --tipo2: #FFF3E0; --tipo2-dark: #E65100;
+  --tipo3: #F3E5F5; --tipo3-dark: #7B1FA2;
+  --concluido: #C8E6C9; --nao-concluido: #FFEBEE;
+  --hoje: #FFEB3B; --hoje-dark: #F57F17;
+  --bg: #F5F5F5; --card: #FFFFFF;
+  --text: #212121; --text-secondary: #757575; --border: #E0E0E0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px;
+}
+.header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white; padding: 16px; position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.header h1 { font-size: 1.2rem; font-weight: 700; }
+.header p { font-size: 0.75rem; opacity: 0.9; margin-top: 2px; }
+.header-data {
+  background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 20px;
+  font-size: 0.7rem; margin-top: 8px; display: inline-block;
+}
+.nav-bottom {
+  position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+  display: flex; justify-content: space-around; padding: 6px 0;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 100; border-top: 1px solid var(--border);
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; padding: 4px 10px;
+  border: none; background: none; color: var(--text-secondary); font-size: 0.6rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.nav-item svg { width: 22px; height: 22px; margin-bottom: 2px; }
+.nav-item.active { color: var(--primary); }
+.nav-item.active svg { fill: var(--primary); }
+.section { display: none; padding: 12px; animation: fadeIn 0.3s; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.card {
+  background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.card-title {
+  font-size: 0.95rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ===== TELA DE INÍCIO ===== */
+.tela-inicio {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 20px; text-align: center;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+}
+.tela-inicio h1 { font-size: 1.8rem; margin-bottom: 8px; }
+.tela-inicio p { font-size: 0.9rem; opacity: 0.9; margin-bottom: 24px; }
+.tela-inicio .logo-box {
+  width: 100px; height: 100px; background: rgba(255,255,255,0.2);
+  border-radius: 24px; display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; margin-bottom: 24px;
+}
+.inicio-form {
+  background: white; border-radius: 20px; padding: 24px; width: 100%; max-width: 340px;
+  color: var(--text); text-align: left;
+}
+.inicio-form h3 { font-size: 1rem; margin-bottom: 16px; color: var(--primary-dark); text-align: center; }
+.inicio-form label { font-size: 0.75rem; font-weight: 600; display: block; margin-bottom: 4px; color: var(--text-secondary); }
+.inicio-form input {
+  width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 12px;
+  font-size: 0.9rem; margin-bottom: 12px;
+}
+.inicio-form input:focus { outline: none; border-color: var(--primary); }
+.btn-iniciar {
+  width: 100%; padding: 14px; background: var(--primary); color: white; border: none;
+  border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+}
+.btn-iniciar:active { transform: scale(0.98); }
+.inicio-info {
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+  font-size: 0.75rem; color: var(--text-secondary); text-align: center;
+}
+.inicio-info span { display: block; margin: 4px 0; }
+
+/* ===== DIA ATUAL ===== */
+.dia-atual {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white; border-radius: 20px; padding: 18px; margin-bottom: 14px;
+  box-shadow: 0 4px 15px rgba(46,125,50,0.3);
+}
+.dia-atual-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.dia-atual h2 { font-size: 1.3rem; }
+.dia-atual .data-real { font-size: 0.75rem; opacity: 0.85; margin-top: 2px; }
+.dia-atual .tipo-badge {
+  background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 20px;
+  font-size: 0.7rem; font-weight: 600;
+}
+.dia-atual-progress {
+  background: rgba(255,255,255,0.2); height: 8px; border-radius: 4px;
+  overflow: hidden; margin-top: 8px;
+}
+.dia-atual-progress-bar { height: 100%; background: white; border-radius: 4px; transition: width 0.5s; }
+
+/* ===== REFEIÇÕES ===== */
+.refeicao-item {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  background: var(--card); border-radius: 14px; margin-bottom: 6px;
+  border: 2px solid var(--border); transition: all 0.2s;
+}
+.refeicao-item.checked { border-color: var(--primary); background: var(--concluido); }
+.refeicao-item.unchecked { border-color: #EF5350; background: var(--nao-concluido); }
+.refeicao-check {
+  width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  flex-shrink: 0; cursor: pointer; transition: all 0.2s; background: white;
+}
+.refeicao-item.checked .refeicao-check { background: var(--primary); border-color: var(--primary); color: white; }
+.refeicao-item.unchecked .refeicao-check { background: #EF5350; border-color: #EF5350; color: white; }
+.refeicao-info { flex: 1; }
+.refeicao-nome { font-size: 0.8rem; font-weight: 600; }
+.refeicao-alimentos { font-size: 0.7rem; color: var(--text-secondary); margin-top: 2px; line-height: 1.3; }
+.refeicao-status { font-size: 0.6rem; padding: 2px 6px; border-radius: 8px; font-weight: 600; }
+.refeicao-status.pendente { background: #FFF8E1; color: #F57C00; }
+.refeicao-status.feito { background: var(--concluido); color: var(--primary-dark); }
+.refeicao-status.nao-feito { background: var(--nao-concluido); color: #C62828; }
+
+/* ===== BOTÕES ===== */
+.btn-group { display: flex; gap: 6px; margin-top: 6px; }
+.btn {
+  flex: 1; padding: 10px; border-radius: 12px; border: none;
+  font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-feito { background: var(--primary); color: white; }
+.btn-nao { background: #EF5350; color: white; }
+.btn-outline { background: white; border: 2px solid var(--border); color: var(--text); }
+.btn-hoje { background: var(--hoje-dark); color: white; }
+.btn-config { background: #607D8B; color: white; }
+.btn:active { transform: scale(0.96); }
+
+/* ===== SELETOR DE DIA ===== */
+.dia-selector-label { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; }
+.dia-selector {
+  display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none;
+}
+.dia-selector::-webkit-scrollbar { display: none; }
+.dia-chip {
+  min-width: 52px; padding: 8px 6px; border-radius: 12px; border: 2px solid var(--border);
+  background: var(--card); text-align: center; cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+}
+.dia-chip.active { border-color: var(--primary); background: var(--primary); color: white; transform: scale(1.05); }
+.dia-chip.hoje { border-color: var(--hoje-dark); box-shadow: 0 0 0 2px var(--hoje); }
+.dia-chip.active.hoje { background: var(--primary); color: white; }
+.dia-chip .dia-num { font-size: 0.9rem; font-weight: 700; }
+.dia-chip .dia-data { font-size: 0.55rem; margin-top: 1px; opacity: 0.8; }
+.dia-chip .dia-semana { font-size: 0.5rem; opacity: 0.6; }
+
+/* ===== CALENDÁRIO ANUAL ===== */
+.mes-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.mes-nav-btn {
+  background: var(--primary); color: white; border: none;
+  width: 36px; height: 36px; border-radius: 50%; font-size: 1rem; cursor: pointer;
+}
+.mes-titulo {
+  font-size: 1rem; font-weight: 700; color: var(--primary-dark);
+}
+.mes-container { margin-bottom: 16px; }
+.crono-semana-header {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+  margin-bottom: 4px;
+}
+.crono-header-dia {
+  text-align: center; font-size: 0.6rem; color: var(--text-secondary);
+  font-weight: 600; padding: 4px 0;
+}
+.crono-semana {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+  margin-bottom: 4px;
+}
+.crono-dia {
+  aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;
+  border: 2px solid transparent; cursor: pointer; transition: all 0.2s; position: relative;
+  min-height: 44px;
+}
+.crono-dia .crono-dia-semana { font-size: 0.45rem; font-weight: 400; opacity: 0.7; position: absolute; top: 2px; }
+.crono-dia .crono-dia-plano { font-size: 0.55rem; font-weight: 400; opacity: 0.7; position: absolute; bottom: 2px; }
+.crono-dia.tipo1 { background: var(--tipo1); border-color: var(--tipo1-dark); }
+.crono-dia.tipo2 { background: var(--tipo2); border-color: var(--tipo2-dark); }
+.crono-dia.tipo3 { background: var(--tipo3); border-color: var(--tipo3-dark); }
+.crono-dia.concluido { background: var(--concluido) !important; border-color: var(--primary) !important; box-shadow: 0 0 0 2px var(--primary-light); }
+.crono-dia.nao-feito { background: var(--nao-concluido) !important; border-color: #EF5350 !important; }
+.crono-dia.hoje-cal { box-shadow: 0 0 0 3px var(--hoje-dark) !important; }
+.crono-dia.vazio { background: transparent; border: none; }
+.crono-dia.fora-plano { opacity: 0.3; background: #F5F5F5; border: 1px solid var(--border); }
+
+/* ===== LEGENDA ===== */
+.legenda { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.legenda-item {
+  display: flex; align-items: center; gap: 4px; font-size: 0.65rem;
+  padding: 3px 8px; border-radius: 16px; background: var(--card);
+}
+.legenda-cor { width: 12px; height: 12px; border-radius: 3px; }
+
+/* ===== COMPRAS ===== */
+.compra-categoria {
+  font-size: 0.7rem; font-weight: 700; color: var(--primary);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 2px solid var(--primary-light);
+}
+.compra-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px;
+  background: var(--card); border-radius: 10px; margin-bottom: 5px;
+}
+.compra-check {
+  width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border);
+  cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.compra-check.checked { background: var(--primary); border-color: var(--primary); color: white; }
+.compra-info { flex: 1; }
+.compra-nome { font-size: 0.85rem; font-weight: 600; }
+.compra-qtd { font-size: 0.7rem; color: var(--text-secondary); }
+.compra-dica { font-size: 0.65rem; color: var(--text-secondary); margin-top: 1px; }
+
+/* ===== PESO ===== */
+.peso-input {
+  width: 100%; padding: 12px; border: 2px solid var(--border);
+  border-radius: 12px; font-size: 1rem; text-align: center; margin-bottom: 10px;
+}
+.peso-input:focus { outline: none; border-color: var(--primary); }
+.peso-hist-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px; background: var(--card); border-radius: 10px; margin-bottom: 5px;
+}
+.peso-hist-data { font-size: 0.75rem; color: var(--text-secondary); }
+.peso-hist-valor { font-size: 1rem; font-weight: 700; }
+.peso-hist-var { font-size: 0.7rem; padding: 2px 6px; border-radius: 8px; }
+.peso-hist-var.neg { background: var(--concluido); color: var(--primary-dark); }
+.peso-hist-var.pos { background: var(--nao-concluido); color: #C62828; }
+
+/* ===== PROGRESSO ===== */
+.progresso-container {
+  background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px;
+}
+.progresso-barra-bg {
+  background: #E0E0E0; height: 18px; border-radius: 9px; overflow: hidden; margin: 10px 0;
+}
+.progresso-barra {
+  height: 100%; background: linear-gradient(90deg, var(--primary-light), var(--primary));
+  border-radius: 9px; transition: width 0.8s; display: flex; align-items: center;
+  justify-content: flex-end; padding-right: 8px; color: white; font-size: 0.65rem; font-weight: 700;
+}
+.progresso-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.progresso-stat { text-align: center; padding: 8px; background: var(--bg); border-radius: 10px; }
+.progresso-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+.progresso-stat-label { font-size: 0.6rem; color: var(--text-secondary); margin-top: 2px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 90px; left: 50%;
+  transform: translateX(-50%) translateY(100px); background: var(--text); color: white;
+  padding: 10px 20px; border-radius: 25px; font-size: 0.8rem; z-index: 300;
+  opacity: 0; transition: all 0.3s; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ===== CONFIG MODAL ===== */
+.config-panel {
+  background: var(--card); border-radius: 20px; padding: 20px; margin-bottom: 12px;
+}
+.config-panel h3 { font-size: 1rem; color: var(--primary-dark); margin-bottom: 12px; }
+.config-row { margin-bottom: 12px; }
+.config-row label { font-size: 0.75rem; font-weight: 600; display: block; margin-bottom: 4px; color: var(--text-secondary); }
+.config-row input, .config-row select {
+  width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 10px; font-size: 0.85rem;
+}
+.config-row input:focus, .config-row select:focus { outline: none; border-color: var(--primary); }
+
+/* ===== INFO BOX ===== */
+.info-box {
+  background: linear-gradient(135deg, #E3F2FD, #BBDEFB); border-radius: 12px;
+  padding: 12px; margin-bottom: 12px; border-left: 4px solid var(--tipo1-dark);
+}
+.info-box p { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; }
+
+/* ===== TELA CONFIG ===== */
+.tela-config {
+  display: none; padding: 16px;
+}
+.tela-config.active { display: block; }
+
+@media (min-width: 600px) { body { max-width: 480px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+
+<!-- ===== TELA DE INÍCIO (aparece antes de configurar) ===== -->
+<div id="tela-inicio" class="tela-inicio">
+  <div class="logo-box">🥗</div>
+  <h1>Plano Alimentar 2026</h1>
+  <p>30 Dias • 82kg → 75kg • 1.850 kcal</p>
+
+  <div class="inicio-form">
+    <h3>🚀 Iniciar Meu Plano</h3>
+
+    <label>📅 Data de início:</label>
+    <input type="date" id="config-data-inicio" value="2026-05-08">
+
+    <label>⚖️ Peso atual (kg):</label>
+    <input type="number" id="config-peso-atual" value="82" step="0.1">
+
+    <label>🎯 Meta de peso (kg):</label>
+    <input type="number" id="config-peso-meta" value="75" step="0.1">
+
+    <label>🔥 Calorias diárias:</label>
+    <input type="number" id="config-calorias" value="1850" step="50">
+
+    <button class="btn-iniciar" onclick="app.iniciarPlano()">▶ INICIAR PLANO</button>
+
+    <div class="inicio-info">
+      <span>📆 O plano terá 30 dias a partir da data escolhida</span>
+      <span>🔄 Você pode alterar essas configurações depois</span>
+      <span>💾 Todos os dados ficam salvos no celular</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP PRINCIPAL (aparece após configurar) ===== -->
+<div id="app-principal" style="display:none;">
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🥗 Plano Alimentar 2026</h1>
+  <p id="header-subtitle">82kg → 75kg • 1.850 kcal</p>
+  <span class="header-data" id="header-data-atual">📅 Hoje: --/--/----</span>
+</div>
+
+<!-- ===== SEÇÃO: HOJE ===== -->
+<div id="sec-hoje" class="section active">
+  <div class="progresso-container">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:700; font-size:0.85rem;">Progresso do Plano</span>
+      <span id="progresso-texto" style="font-size:0.75rem; color:var(--text-secondary);">0/30 dias</span>
+    </div>
+    <div class="progresso-barra-bg">
+      <div id="progresso-barra" class="progresso-barra" style="width:0%">0%</div>
+    </div>
+    <div class="progresso-stats">
+      <div class="progresso-stat">
+        <div id="stat-concluidos" class="progresso-stat-val">0</div>
+        <div class="progresso-stat-label">Concluídos</div>
+      </div>
+      <div class="progresso-stat">
+        <div id="stat-pendentes" class="progresso-stat-val">30</div>
+        <div class="progresso-stat-label">Pendentes</div>
+      </div>
+      <div class="progresso-stat">
+        <div id="stat-refeicoes" class="progresso-stat-val">0%</div>
+        <div class="progresso-stat-label">Refeições</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dia-selector-label">📆 Selecione o dia:</div>
+  <div class="dia-selector" id="dia-selector"></div>
+
+  <div class="dia-atual">
+    <div class="dia-atual-header">
+      <div>
+        <h2 id="hoje-titulo">Dia 1</h2>
+        <div id="hoje-data" class="data-real">--/--/---- (---)</div>
+      </div>
+      <span id="hoje-tipo" class="tipo-badge">TIPO 1</span>
+    </div>
+    <p style="font-size:0.75rem; opacity:0.9;">Refeições do dia</p>
+    <div class="dia-atual-progress">
+      <div id="hoje-progresso" class="dia-atual-progress-bar" style="width:0%"></div>
+    </div>
+    <p id="hoje-contador" style="font-size:0.7rem; margin-top:6px; opacity:0.9;">0/6 refeições</p>
+  </div>
+
+  <div id="hoje-refeicoes"></div>
+
+  <div class="btn-group">
+    <button class="btn btn-outline" onclick="app.irParaDia(app.diaAtual - 1)">◀ Anterior</button>
+    <button class="btn btn-hoje" onclick="app.irParaDiaHoje()">📍 Hoje</button>
+    <button class="btn btn-outline" onclick="app.irParaDia(app.diaAtual + 1)">Próximo ▶</button>
+  </div>
+</div>
+
+<!-- ===== SEÇÃO: CALENDÁRIO ===== -->
+<div id="sec-crono" class="section">
+  <div class="card">
+    <div class="card-title">📅 Calendário 2026</div>
+
+    <div class="mes-nav">
+      <button class="mes-nav-btn" onclick="app.mesAnterior()">◀</button>
+      <span id="mes-titulo" class="mes-titulo">Maio 2026</span>
+      <button class="mes-nav-btn" onclick="app.mesProximo()">▶</button>
+    </div>
+
+    <div class="crono-semana-header">
+      <div class="crono-header-dia">Dom</div><div class="crono-header-dia">Seg</div>
+      <div class="crono-header-dia">Ter</div><div class="crono-header-dia">Qua</div>
+      <div class="crono-header-dia">Qui</div><div class="crono-header-dia">Sex</div>
+      <div class="crono-header-dia">Sáb</div>
+    </div>
+    <div id="calendario-mes"></div>
+
+    <div class="legenda">
+      <div class="legenda-item"><div class="legenda-cor" style="background:var(--tipo1)"></div>Tipo 1</div>
+      <div class="legenda-item"><div class="legenda-cor" style="background:var(--tipo2)"></div>Tipo 2</div>
+      <div class="legenda-item"><div class="legenda-cor" style="background:var(--tipo3)"></div>Tipo 3</div>
+      <div class="legenda-item"><div class="legenda-cor" style="background:var(--concluido);border:2px solid var(--primary)"></div>✓ Concluído</div>
+      <div class="legenda-item"><div class="legenda-cor" style="background:var(--nao-concluido);border:2px solid #EF5350"></div>✗ Não feito</div>
+      <div class="legenda-item"><div class="legenda-cor" style="background:var(--hoje);border:2px solid var(--hoje-dark)"></div>🟡 Hoje</div>
+      <div class="legenda-item"><div class="legenda-cor" style="background:#F5F5F5;border:1px solid var(--border)"></div>Fora do plano</div>
+    </div>
+  </div>
+
+  <div id="crono-detalhes" class="card" style="display:none;">
+    <div class="card-title" id="crono-detalhes-titulo">Detalhes</div>
+    <div id="crono-detalhes-conteudo"></div>
+    <div class="btn-group" style="margin-top:10px;">
+      <button class="btn btn-feito" onclick="app.marcarDiaSelecionado('concluido')">✓ Concluído</button>
+      <button class="btn btn-nao" onclick="app.marcarDiaSelecionado('nao-feito')">✗ Não Feito</button>
+      <button class="btn btn-outline" onclick="app.marcarDiaSelecionado('pendente')">○ Resetar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SEÇÃO: LISTA ===== -->
+<div id="sec-lista" class="section">
+  <div class="card">
+    <div class="card-title">🛒 Lista de Compras Semanal</div>
+    <p style="font-size:0.7rem; color:var(--text-secondary); margin-bottom:10px;">Toque para marcar os itens comprados</p>
+    <div id="lista-compras"></div>
+  </div>
+</div>
+
+<!-- ===== SEÇÃO: PESO ===== -->
+<div id="sec-peso" class="section">
+  <div class="card">
+    <div class="card-title">⚖️ Controle de Peso</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+      <div style="text-align:center; padding:10px; background:var(--bg); border-radius:10px;">
+        <div style="font-size:0.65rem; color:var(--text-secondary);">Inicial</div>
+        <div id="peso-inicial-display" style="font-size:1.2rem; font-weight:700;">82.0</div>
+        <div style="font-size:0.65rem; color:var(--text-secondary);">kg</div>
+      </div>
+      <div style="text-align:center; padding:10px; background:var(--bg); border-radius:10px;">
+        <div style="font-size:0.65rem; color:var(--text-secondary);">Meta</div>
+        <div id="peso-meta-display" style="font-size:1.2rem; font-weight:700; color:var(--primary);">75.0</div>
+        <div style="font-size:0.65rem; color:var(--text-secondary);">kg</div>
+      </div>
+    </div>
+    <label style="font-size:0.75rem; font-weight:600; display:block; margin-bottom:4px;">Registrar peso:</label>
+    <input type="number" id="peso-input" class="peso-input" placeholder="Ex: 80.5" step="0.1">
+    <button class="btn btn-feito" onclick="app.salvarPeso()" style="width:100%;">💾 Salvar Peso</button>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Histórico</div>
+    <div id="peso-historico-lista"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 Evolução</div>
+    <div style="height:140px; position:relative; margin-top:6px;">
+      <canvas id="peso-grafico" style="width:100%; height:100%;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SEÇÃO: CONFIGURAÇÕES ===== -->
+<div id="sec-config" class="section">
+  <div class="config-panel">
+    <h3>⚙️ Configurações do Plano</h3>
+
+    <div class="config-row">
+      <label>📅 Data de início do plano:</label>
+      <input type="date" id="edit-data-inicio">
+    </div>
+
+    <div class="config-row">
+      <label>⚖️ Peso atual (kg):</label>
+      <input type="number" id="edit-peso-atual" step="0.1">
+    </div>
+
+    <div class="config-row">
+      <label>🎯 Meta de peso (kg):</label>
+      <input type="number" id="edit-peso-meta" step="0.1">
+    </div>
+
+    <div class="config-row">
+      <label>🔥 Calorias diárias:</label>
+      <input type="number" id="edit-calorias" step="50">
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-feito" onclick="app.salvarConfig()">💾 Salvar</button>
+      <button class="btn btn-nao" onclick="app.resetPlano()">🗑️ Resetar Tudo</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Resumo do Plano</div>
+    <div id="resumo-plano" style="font-size:0.8rem; line-height:1.6;"></div>
+  </div>
+</div>
+
+<!-- ===== NAVEGAÇÃO INFERIOR ===== -->
+<nav class="nav-bottom">
+  <button class="nav-item active" onclick="app.mudarSecao('hoje')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    <span>Hoje</span>
+  </button>
+  <button class="nav-item" onclick="app.mudarSecao('crono')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+    <span>Calendário</span>
+  </button>
+  <button class="nav-item" onclick="app.mudarSecao('lista')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    <span>Compras</span>
+  </button>
+  <button class="nav-item" onclick="app.mudarSecao('peso')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
+    <span>Peso</span>
+  </button>
+  <button class="nav-item" onclick="app.mudarSecao('config')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L3.16 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.58 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+    <span>Ajustes</span>
+  </button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script>
+
+// ===== CONFIGURAÇÃO =====
+const DIAS_TIPO = {
+  1:1, 2:2, 3:3, 4:1, 5:2, 6:3, 7:1, 8:2, 9:3, 10:1,
+  11:2, 12:3, 13:1, 14:2, 15:3, 16:1, 17:2, 18:3, 19:1, 20:2,
+  21:3, 22:1, 23:2, 24:3, 25:1, 26:2, 27:3, 28:1, 29:2, 30:3
+};
+
+const TIPOS = {
+  1: { nome: "Tipo 1", cor: "tipo1",
+    refeicoes: {
+      "Café da manhã": "2 ovos (100g) + pão integral (40g) + banana (90g)",
+      "Lanche manhã": "Maçã (120g) + aveia (20g)",
+      "Almoço": "Arroz integral (100g) + frango (180g) + legumes (120g) + salada (150g)",
+      "Lanche tarde": "Iogurte natural (170g) + castanhas (15g)",
+      "Pós-treino": "Whey Protein (30g) + creatina (3g)",
+      "Ceia": "Leite desnatado (200ml)"
+    }
+  },
+  2: { nome: "Tipo 2", cor: "tipo2",
+    refeicoes: {
+      "Café da manhã": "Vitamina: banana (90g) + aveia (40g) + leite (200ml)",
+      "Lanche manhã": "2 ovos cozidos (100g)",
+      "Almoço": "Batata-doce (150g) + carne magra (180g) + legumes (100g)",
+      "Lanche tarde": "Banana (90g) + pasta de amendoim (15g)",
+      "Pós-treino": "Whey Protein (30g)",
+      "Ceia": "Iogurte natural (170g)"
+    }
+  },
+  3: { nome: "Tipo 3", cor: "tipo3",
+    refeicoes: {
+      "Café da manhã": "Omelete 3 ovos (150g) + aveia (30g)",
+      "Lanche manhã": "Pera (120g)",
+      "Almoço": "Arroz integral (100g) + feijão (80g) + frango (180g) + salada",
+      "Lanche tarde": "Iogurte natural (170g) + chia (10g)",
+      "Pós-treino": "Whey Protein (30g) + creatina (3g)",
+      "Ceia": "Leite desnatado (200ml)"
+    }
+  }
+};
+
+const REFEICOES = ["Café da manhã", "Lanche manhã", "Almoço", "Lanche tarde", "Pós-treino", "Ceia"];
+const DIAS_SEMANA = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MESES_NOME = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+const COMPRAS = [
+  { cat: "Proteínas", itens: [
+    { nome: "Ovos", qtd: "~28 unidades", dica: "Manter geladeira" },
+    { nome: "Peito de frango", qtd: "~1,3 kg", dica: "Congelar em porções" },
+    { nome: "Carne magra", qtd: "~540g", dica: "Patinho ou alcatra" },
+    { nome: "Whey Protein", qtd: "~210g", dica: "Pote 900g dura ~4 sem" }
+  ]},
+  { cat: "Carboidratos", itens: [
+    { nome: "Arroz integral", qtd: "~700g", dica: "Granel ou pacote" },
+    { nome: "Feijão", qtd: "~160g", dica: "Granel ou latado" },
+    { nome: "Batata-doce", qtd: "~450g", dica: "Escolher médias" },
+    { nome: "Pão integral", qtd: "~120g", dica: "Pacote pequeno" },
+    { nome: "Aveia em flocos", qtd: "~210g", dica: "Granel" }
+  ]},
+  { cat: "Frutas", itens: [
+    { nome: "Banana", qtd: "~14 unidades", dica: "Nanica ou prata" },
+    { nome: "Maçã", qtd: "~3 unidades", dica: "Variadas" },
+    { nome: "Pera", qtd: "~3 unidades", dica: "Variadas" }
+  ]},
+  { cat: "Laticínios", itens: [
+    { nome: "Iogurte natural", qtd: "~1,2 kg", dica: "Sem açúcar" },
+    { nome: "Leite desnatado", qtd: "~1,4 L", dica: "Caixa ou garrafa" }
+  ]},
+  { cat: "Gorduras Saudáveis", itens: [
+    { nome: "Castanhas", qtd: "~45g", dica: "Mix ou castanha-do-pará" },
+    { nome: "Pasta de amendoim", qtd: "~45g", dica: "100% amendoim" },
+    { nome: "Chia", qtd: "~20g", dica: "Granel" }
+  ]},
+  { cat: "Legumes e Salada", itens: [
+    { nome: "Legumes variados", qtd: "~500g", dica: "Brócolis, cenoura, abobrinha" },
+    { nome: "Folhas para salada", qtd: "~500g", dica: "Alface, rúcula, agrião" },
+    { nome: "Tomate", qtd: "~300g", dica: "Fresco" }
+  ]},
+  { cat: "Suplementos", itens: [
+    { nome: "Creatina monohidratada", qtd: "1 pote", dica: "Pó puro, 3g/dia" },
+    { nome: "Multivitamínico", qtd: "1 frasco", dica: "Opcional" }
+  ]}
+];
+
+// ===== APP =====
+const app = {
+  diaAtual: 1,
+  diaSelecionado: null,
+  mesAtual: new Date().getMonth(),
+  anoAtual: 2026,
+  hojeReal: new Date(),
+
+  // Configuração padrão
+  configPadrao: {
+    dataInicio: "2026-05-08",
+    pesoAtual: 82,
+    pesoMeta: 75,
+    calorias: 1850,
+    iniciado: false
+  },
+
+  get config() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('planoConfig2026'));
+      return saved || {...this.configPadrao};
+    } catch { return {...this.configPadrao}; }
+  },
+
+  set config(val) {
+    localStorage.setItem('planoConfig2026', JSON.stringify(val));
+  },
+
+  get dados() {
+    const padrao = { refeicoes: {}, dias: {}, compras: {}, pesos: [] };
+    try {
+      const saved = JSON.parse(localStorage.getItem('planoDados2026'));
+      return saved || padrao;
+    } catch { return padrao; }
+  },
+
+  set dados(val) {
+    localStorage.setItem('planoDados2026', JSON.stringify(val));
+  },
+
+  // Gerar datas do plano baseado na configuração
+  gerarDatasPlano() {
+    const datas = {};
+    const inicio = new Date(this.config.dataInicio + 'T00:00:00');
+    for (let dia = 1; dia <= 30; dia++) {
+      const data = new Date(inicio);
+      data.setDate(inicio.getDate() + (dia - 1));
+      datas[dia] = data;
+    }
+    return datas;
+  },
+
+  init() {
+    const cfg = this.config;
+
+    if (!cfg.iniciado) {
+      // Mostrar tela de início
+      document.getElementById('tela-inicio').style.display = 'flex';
+      document.getElementById('app-principal').style.display = 'none';
+      return;
+    }
+
+    // Esconder tela de início, mostrar app
+    document.getElementById('tela-inicio').style.display = 'none';
+    document.getElementById('app-principal').style.display = 'block';
+
+    // Atualizar header
+    document.getElementById('header-subtitle').textContent = 
+      cfg.pesoAtual + 'kg → ' + cfg.pesoMeta + 'kg • ' + cfg.calorias + ' kcal';
+    document.getElementById('header-data-atual').textContent = 
+      '📅 Hoje: ' + this.hojeReal.toLocaleDateString('pt-BR');
+
+    // Detectar dia atual baseado na data real
+    const datas = this.gerarDatasPlano();
+    const hoje = this.hojeReal;
+    let diaHoje = null;
+
+    for (let dia = 1; dia <= 30; dia++) {
+      const dataPlano = datas[dia];
+      if (dataPlano.toDateString() === hoje.toDateString()) {
+        diaHoje = dia;
+        break;
+      }
+    }
+
+    if (diaHoje) {
+      this.diaAtual = diaHoje;
+    } else {
+      // Se hoje é antes do início, mostra dia 1
+      // Se hoje é depois do fim, mostra dia 30
+      const inicio = datas[1];
+      const fim = datas[30];
+      if (hoje < inicio) this.diaAtual = 1;
+      else if (hoje > fim) this.diaAtual = 30;
+    }
+
+    this.renderDiaSelector();
+    this.renderHoje();
+    this.renderCalendarioMes();
+    this.renderCompras();
+    this.renderPeso();
+    this.renderConfig();
+    this.atualizarProgresso();
+  },
+
+  // ===== INICIAR PLANO =====
+  iniciarPlano() {
+    const dataInicio = document.getElementById('config-data-inicio').value;
+    const pesoAtual = parseFloat(document.getElementById('config-peso-atual').value);
+    const pesoMeta = parseFloat(document.getElementById('config-peso-meta').value);
+    const calorias = parseInt(document.getElementById('config-calorias').value);
+
+    if (!dataInicio || !pesoAtual || !pesoMeta || !calorias) {
+      this.toast('⚠️ Preencha todos os campos');
+      return;
+    }
+
+    this.config = {
+      dataInicio: dataInicio,
+      pesoAtual: pesoAtual,
+      pesoMeta: pesoMeta,
+      calorias: calorias,
+      iniciado: true
+    };
+
+    this.toast('✅ Plano iniciado!');
+    this.init();
+  },
+
+  // ===== NAVEGAÇÃO =====
+  mudarSecao(sec) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + sec).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+
+    if (sec === 'config') this.renderConfig();
+  },
+
+  // ===== FORMATAR DATA =====
+  fmtData(date) {
+    return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  },
+  fmtDataCompleta(date) {
+    return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  },
+  fmtDiaSemana(date) {
+    return DIAS_SEMANA[date.getDay()];
+  },
+
+  // ===== SELETOR DE DIA =====
+  renderDiaSelector() {
+    const container = document.getElementById('dia-selector');
+    container.innerHTML = '';
+    const datas = this.gerarDatasPlano();
+
+    for (let dia = 1; dia <= 30; dia++) {
+      const data = datas[dia];
+      const tipo = DIAS_TIPO[dia];
+      const isHoje = dia === this.diaAtual;
+
+      const chip = document.createElement('div');
+      chip.className = 'dia-chip tipo' + tipo + (isHoje ? ' active hoje' : '');
+      chip.innerHTML = `
+        <div class="dia-num">${dia}</div>
+        <div class="dia-data">${this.fmtData(data)}</div>
+        <div class="dia-semana">${this.fmtDiaSemana(data)}</div>
+      `;
+      chip.onclick = () => this.irParaDia(dia);
+      container.appendChild(chip);
+    }
+
+    setTimeout(() => {
+      const ativo = container.querySelector('.active');
+      if (ativo) ativo.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, 100);
+  },
+
+  // ===== HOJE =====
+  renderHoje() {
+    const tipo = DIAS_TIPO[this.diaAtual];
+    const datas = this.gerarDatasPlano();
+    const data = datas[this.diaAtual];
+    const dados = this.dados;
+
+    document.getElementById('hoje-titulo').textContent = 'Dia ' + this.diaAtual;
+    document.getElementById('hoje-data').textContent = this.fmtDataCompleta(data) + ' (' + this.fmtDiaSemana(data) + ')';
+    document.getElementById('hoje-tipo').textContent = 'TIPO ' + tipo;
+
+    const container = document.getElementById('hoje-refeicoes');
+    container.innerHTML = '';
+
+    let feitas = 0;
+    REFEICOES.forEach(ref => {
+      const key = this.diaAtual + '-' + ref;
+      const status = dados.refeicoes[key] || 'pendente';
+      if (status === 'feito') feitas++;
+
+      const div = document.createElement('div');
+      div.className = 'refeicao-item ' + (status === 'feito' ? 'checked' : status === 'nao-feito' ? 'unchecked' : '');
+      div.innerHTML = `
+        <div class="refeicao-check" onclick="app.toggleRefeicao(${this.diaAtual}, '${ref}')">
+          ${status === 'feito' ? '✓' : status === 'nao-feito' ? '✗' : ''}
+        </div>
+        <div class="refeicao-info">
+          <div class="refeicao-nome">${ref}</div>
+          <div class="refeicao-alimentos">${TIPOS[tipo].refeicoes[ref]}</div>
+        </div>
+        <span class="refeicao-status ${status}">${status === 'pendente' ? 'Pendente' : status === 'feito' ? 'Feito' : 'Não feito'}</span>
+      `;
+      container.appendChild(div);
+    });
+
+    const pct = Math.round((feitas / 6) * 100);
+    document.getElementById('hoje-progresso').style.width = pct + '%';
+    document.getElementById('hoje-contador').textContent = feitas + '/6 refeições';
+
+    document.querySelectorAll('.dia-chip').forEach((chip, idx) => {
+      chip.classList.remove('active');
+      if (idx + 1 === this.diaAtual) chip.classList.add('active');
+    });
+  },
+
+  toggleRefeicao(dia, ref) {
+    const d = this.dados;
+    const key = dia + '-' + ref;
+    const atual = d.refeicoes[key] || 'pendente';
+    const novo = atual === 'pendente' ? 'feito' : atual === 'feito' ? 'nao-feito' : 'pendente';
+    d.refeicoes[key] = novo;
+    this.dados = d;
+    this.renderHoje();
+    this.atualizarProgresso();
+    this.renderCalendarioMes();
+    this.toast(novo === 'feito' ? '✓ Refeição marcada!' : novo === 'nao-feito' ? '✗ Marcado como não feito' : 'Refeição resetada');
+  },
+
+  irParaDia(dia) {
+    if (dia < 1 || dia > 30) return;
+    this.diaAtual = dia;
+    this.renderHoje();
+  },
+
+  irParaDiaHoje() {
+    const datas = this.gerarDatasPlano();
+    const hoje = this.hojeReal;
+    let diaHoje = null;
+
+    for (let dia = 1; dia <= 30; dia++) {
+      if (datas[dia].toDateString() === hoje.toDateString()) {
+        diaHoje = dia;
+        break;
+      }
+    }
+
+    if (diaHoje) {
+      this.diaAtual = diaHoje;
+      this.renderHoje();
+      this.toast('📍 Voltou para o dia de hoje');
+    } else {
+      this.toast('📅 Hoje não está no período do plano');
+    }
+  },
+
+  // ===== CALENDÁRIO MENSAL =====
+  renderCalendarioMes() {
+    const container = document.getElementById('calendario-mes');
+    container.innerHTML = '';
+
+    const ano = this.anoAtual;
+    const mes = this.mesAtual;
+    const datasPlano = this.gerarDatasPlano();
+    const dados = this.dados;
+    const hoje = this.hojeReal;
+
+    // Atualizar título
+    document.getElementById('mes-titulo').textContent = MESES_NOME[mes] + ' ' + ano;
+
+    // Primeiro dia do mês
+    const primeiroDia = new Date(ano, mes, 1);
+    const diaSemanaInicio = primeiroDia.getDay();
+    const ultimoDia = new Date(ano, mes + 1, 0).getDate();
+
+    // Criar semanas
+    let semana = document.createElement('div');
+    semana.className = 'crono-semana';
+
+    // Dias vazios antes do dia 1
+    for (let i = 0; i < diaSemanaInicio; i++) {
+      const vazio = document.createElement('div');
+      vazio.className = 'crono-dia vazio';
+      semana.appendChild(vazio);
+    }
+
+    // Preencher dias do mês
+    for (let dia = 1; dia <= ultimoDia; dia++) {
+      const dataAtual = new Date(ano, mes, dia);
+
+      // Verificar se este dia faz parte do plano
+      let diaPlano = null;
+      for (let dp = 1; dp <= 30; dp++) {
+        if (datasPlano[dp] && datasPlano[dp].toDateString() === dataAtual.toDateString()) {
+          diaPlano = dp;
+          break;
+        }
+      }
+
+      const div = document.createElement('div');
+
+      if (diaPlano) {
+        const tipo = DIAS_TIPO[diaPlano];
+        const status = dados.dias[diaPlano] || 'pendente';
+        const isHoje = dataAtual.toDateString() === hoje.toDateString();
+
+        div.className = 'crono-dia tipo' + tipo;
+        if (status === 'concluido') div.classList.add('concluido');
+        if (status === 'nao-feito') div.classList.add('nao-feito');
+        if (isHoje) div.classList.add('hoje-cal');
+
+        div.innerHTML = `
+          <span class="crono-dia-semana">${DIAS_SEMANA[dataAtual.getDay()]}</span>
+          ${dia}
+          <span class="crono-dia-plano">D${diaPlano}</span>
+        `;
+        div.onclick = () => app.selecionarDiaCronograma(diaPlano);
+      } else {
+        div.className = 'crono-dia fora-plano';
+        div.innerHTML = `
+          <span class="crono-dia-semana">${DIAS_SEMANA[dataAtual.getDay()]}</span>
+          ${dia}
+        `;
+      }
+
+      semana.appendChild(div);
+
+      // Nova semana se necessário
+      if ((diaSemanaInicio + dia) % 7 === 0 && dia < ultimoDia) {
+        container.appendChild(semana);
+        semana = document.createElement('div');
+        semana.className = 'crono-semana';
+      }
+    }
+
+    // Completar última semana
+    const totalCelulas = diaSemanaInicio + ultimoDia;
+    const restante = 7 - (totalCelulas % 7);
+    if (restante < 7) {
+      for (let i = 0; i < restante; i++) {
+        const vazio = document.createElement('div');
+        vazio.className = 'crono-dia vazio';
+        semana.appendChild(vazio);
+      }
+    }
+
+    container.appendChild(semana);
+  },
+
+  mesAnterior() {
+    this.mesAtual--;
+    if (this.mesAtual < 0) { this.mesAtual = 11; this.anoAtual--; }
+    this.renderCalendarioMes();
+  },
+
+  mesProximo() {
+    this.mesAtual++;
+    if (this.mesAtual > 11) { this.mesAtual = 0; this.anoAtual++; }
+    this.renderCalendarioMes();
+  },
+
+  selecionarDiaCronograma(dia) {
+    this.diaSelecionado = dia;
+    const tipo = DIAS_TIPO[dia];
+    const datas = this.gerarDatasPlano();
+    const data = datas[dia];
+    const dados = this.dados;
+    const status = dados.dias[dia] || 'pendente';
+
+    document.getElementById('crono-detalhes').style.display = 'block';
+    document.getElementById('crono-detalhes-titulo').innerHTML = 
+      'Dia ' + dia + ' — ' + this.fmtDataCompleta(data) + ' (' + this.fmtDiaSemana(data) + ') — Tipo ' + tipo;
+
+    let html = '';
+    let feitas = 0;
+    REFEICOES.forEach(ref => {
+      const key = dia + '-' + ref;
+      const st = dados.refeicoes[key] || 'pendente';
+      if (st === 'feito') feitas++;
+      const icon = st === 'feito' ? '✓' : st === 'nao-feito' ? '✗' : '○';
+      html += `<div style="padding:8px; border-bottom:1px solid var(--border); font-size:0.8rem;">
+        <b>${icon} ${ref}:</b> ${TIPOS[tipo].refeicoes[ref]}
+      </div>`;
+    });
+    html += `<div style="padding:8px; text-align:center; font-size:0.75rem; color:var(--text-secondary);">
+      ${feitas}/6 refeições marcadas | Status: ${status === 'concluido' ? '✓ Concluído' : status === 'nao-feito' ? '✗ Não feito' : '○ Pendente'}
+    </div>`;
+    document.getElementById('crono-detalhes-conteudo').innerHTML = html;
+    document.getElementById('crono-detalhes').scrollIntoView({ behavior: 'smooth' });
+  },
+
+  marcarDiaSelecionado(status) {
+    if (!this.diaSelecionado) return;
+    const d = this.dados;
+    d.dias[this.diaSelecionado] = status;
+    this.dados = d;
+    this.renderCalendarioMes();
+    this.atualizarProgresso();
+    this.toast(status === 'concluido' ? '✓ Dia marcado!' : status === 'nao-feito' ? '✗ Marcado como não feito' : 'Dia resetado');
+    this.selecionarDiaCronograma(this.diaSelecionado);
+  },
+
+  // ===== COMPRAS =====
+  renderCompras() {
+    const dados = this.dados;
+    const container = document.getElementById('lista-compras');
+    container.innerHTML = '';
+
+    COMPRAS.forEach(cat => {
+      const catDiv = document.createElement('div');
+      catDiv.className = 'compra-categoria';
+      catDiv.textContent = cat.cat;
+      container.appendChild(catDiv);
+
+      cat.itens.forEach((item, idx) => {
+        const key = cat.cat + '-' + idx;
+        const checked = dados.compras[key] || false;
+
+        const div = document.createElement('div');
+        div.className = 'compra-item';
+        div.innerHTML = `
+          <div class="compra-check ${checked ? 'checked' : ''}" onclick="app.toggleCompra('${key}')">
+            ${checked ? '✓' : ''}
+          </div>
+          <div class="compra-info">
+            <div class="compra-nome">${item.nome}</div>
+            <div class="compra-qtd">${item.qtd}</div>
+            <div class="compra-dica">${item.dica}</div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    });
+  },
+
+  toggleCompra(key) {
+    const d = this.dados;
+    d.compras[key] = !d.compras[key];
+    this.dados = d;
+    this.renderCompras();
+  },
+
+  // ===== PESO =====
+  renderPeso() {
+    const cfg = this.config;
+    const dados = this.dados;
+
+    document.getElementById('peso-inicial-display').textContent = cfg.pesoAtual.toFixed(1);
+    document.getElementById('peso-meta-display').textContent = cfg.pesoMeta.toFixed(1);
+
+    const container = document.getElementById('peso-historico-lista');
+    container.innerHTML = '';
+
+    if (dados.pesos.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:var(--text-secondary); font-size:0.75rem; padding:16px;">Nenhum peso registrado</p>';
+    } else {
+      let anterior = cfg.pesoAtual;
+      dados.pesos.slice().reverse().forEach(p => {
+        const diff = (p.peso - anterior).toFixed(1);
+        const div = document.createElement('div');
+        div.className = 'peso-hist-item';
+        div.innerHTML = `
+          <span class="peso-hist-data">${p.data}</span>
+          <span class="peso-hist-valor">${p.peso} kg</span>
+          <span class="peso-hist-var ${parseFloat(diff) <= 0 ? 'neg' : 'pos'}">${parseFloat(diff) <= 0 ? '↓' : '↑'} ${Math.abs(diff)}</span>
+        `;
+        container.appendChild(div);
+        anterior = p.peso;
+      });
+    }
+    this.desenharGrafico();
+  },
+
+  salvarPeso() {
+    const input = document.getElementById('peso-input');
+    const peso = parseFloat(input.value);
+    if (!peso || peso < 40 || peso > 200) {
+      this.toast('⚠️ Digite um peso válido');
+      return;
+    }
+    const d = this.dados;
+    d.pesos.push({ data: new Date().toLocaleDateString('pt-BR'), peso: peso });
+    this.dados = d;
+    input.value = '';
+    this.renderPeso();
+    this.toast('✓ Peso salvo!');
+  },
+
+  desenharGrafico() {
+    const canvas = document.getElementById('peso-grafico');
+    const ctx = canvas.getContext('2d');
+    const dados = this.dados.pesos;
+    const cfg = this.config;
+
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * 2;
+    canvas.height = rect.height * 2;
+    ctx.scale(2, 2);
+    const w = rect.width;
+    const h = rect.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    if (dados.length < 2) {
+      ctx.fillStyle = '#999';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Registre pelo menos 2 pesos para ver o gráfico', w/2, h/2);
+      return;
+    }
+
+    const pesos = dados.map(d => d.peso);
+    const min = Math.min(...pesos, cfg.pesoMeta) - 1;
+    const max = Math.max(...pesos, cfg.pesoAtual) + 1;
+    const range = max - min;
+
+    // Linha de meta
+    const metaY = h - ((cfg.pesoMeta - min) / range) * (h - 30) - 15;
+    ctx.strokeStyle = '#EF5350';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, metaY);
+    ctx.lineTo(w, metaY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#EF5350';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('Meta ' + cfg.pesoMeta + 'kg', 5, metaY - 3);
+
+    // Linha do gráfico
+    ctx.strokeStyle = '#2E7D32';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    dados.forEach((d, i) => {
+      const x = (i / (dados.length - 1)) * (w - 40) + 20;
+      const y = h - ((d.peso - min) / range) * (h - 30) - 15;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Pontos
+    dados.forEach((d, i) => {
+      const x = (i / (dados.length - 1)) * (w - 40) + 20;
+      const y = h - ((d.peso - min) / range) * (h - 30) - 15;
+      ctx.fillStyle = '#2E7D32';
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#333';
+      ctx.font = '9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(d.peso.toFixed(1), x, y - 8);
+    });
+  },
+
+  // ===== CONFIGURAÇÕES =====
+  renderConfig() {
+    const cfg = this.config;
+    const datas = this.gerarDatasPlano();
+
+    document.getElementById('edit-data-inicio').value = cfg.dataInicio;
+    document.getElementById('edit-peso-atual').value = cfg.pesoAtual;
+    document.getElementById('edit-peso-meta').value = cfg.pesoMeta;
+    document.getElementById('edit-calorias').value = cfg.calorias;
+
+    // Resumo
+    let html = `
+      <b>📅 Início:</b> ${this.fmtDataCompleta(datas[1])}<br>
+      <b>🏁 Término:</b> ${this.fmtDataCompleta(datas[30])}<br>
+      <b>⏱️ Duração:</b> 30 dias<br>
+      <b>⚖️ Peso inicial:</b> ${cfg.pesoAtual} kg<br>
+      <b>🎯 Meta:</b> ${cfg.pesoMeta} kg<br>
+      <b>📉 Perda:</b> ${(cfg.pesoAtual - cfg.pesoMeta).toFixed(1)} kg<br>
+      <b>🔥 Calorias:</b> ${cfg.calorias} kcal/dia<br>
+      <b>📊 Status:</b> ${cfg.iniciado ? '✅ Plano ativo' : '⏸️ Não iniciado'}
+    `;
+    document.getElementById('resumo-plano').innerHTML = html;
+  },
+
+  salvarConfig() {
+    const cfg = this.config;
+    cfg.dataInicio = document.getElementById('edit-data-inicio').value;
+    cfg.pesoAtual = parseFloat(document.getElementById('edit-peso-atual').value);
+    cfg.pesoMeta = parseFloat(document.getElementById('edit-peso-meta').value);
+    cfg.calorias = parseInt(document.getElementById('edit-calorias').value);
+    this.config = cfg;
+
+    this.toast('✅ Configurações salvas!');
+    this.renderConfig();
+    this.init();
+  },
+
+  resetPlano() {
+    if (confirm('⚠️ Apagar TODOS os dados? Isso não pode ser desfeito!')) {
+      localStorage.removeItem('planoConfig2026');
+      localStorage.removeItem('planoDados2026');
+      location.reload();
+    }
+  },
+
+  // ===== PROGRESSO =====
+  atualizarProgresso() {
+    const dados = this.dados;
+    let concluidos = 0, totalRefeicoesFeitas = 0, totalRefeicoes = 0;
+    for (let dia = 1; dia <= 30; dia++) {
+      if (dados.dias[dia] === 'concluido') concluidos++;
+      REFEICOES.forEach(ref => {
+        totalRefeicoes++;
+        if (dados.refeicoes[dia + '-' + ref] === 'feito') totalRefeicoesFeitas++;
+      });
+    }
+    const pctDias = Math.round((concluidos / 30) * 100);
+    const pctRefs = Math.round((totalRefeicoesFeitas / totalRefeicoes) * 100);
+    document.getElementById('progresso-texto').textContent = concluidos + '/30 dias';
+    document.getElementById('progresso-barra').style.width = pctDias + '%';
+    document.getElementById('progresso-barra').textContent = pctDias + '%';
+    document.getElementById('stat-concluidos').textContent = concluidos;
+    document.getElementById('stat-pendentes').textContent = 30 - concluidos;
+    document.getElementById('stat-refeicoes').textContent = pctRefs + '%';
+  },
+
+  toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+};
+
+// Inicializar
+app.init();
+window.addEventListener('resize', () => app.desenharGrafico());
+</script>
+</body>
+</html>
